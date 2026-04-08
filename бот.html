@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Профориентационный справочный бот | 9-11 класс | Вузы и колледжи СПб</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #fdf6f9;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .chat-container {
+            max-width: 950px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            max-height: 900px;
+            border: 1px solid #f2dde4;
+        }
+        .chat-header {
+            background: #f7d9e4;
+            color: #6b4a5a;
+            padding: 20px 24px;
+            text-align: center;
+            border-bottom: 1px solid #f0ced8;
+        }
+        .chat-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .chat-header p {
+            opacity: 0.85;
+            font-size: 0.85rem;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fff8fa;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .message {
+            max-width: 88%;
+            padding: 8px 16px;
+            border-radius: 24px;
+            line-height: 1.45;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        .bot-message {
+            background: #f3e6ec;
+            color: #543e4c;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+        }
+        .user-message {
+            background: #eedde6;
+            color: #543e4c;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+        }
+        .options-panel {
+            padding: 14px 20px;
+            background: #ffffff;
+            border-top: 1px solid #f2dde4;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .option-btn {
+            background: #fceef4;
+            border: 1px solid #f0ced8;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #6b4a5a;
+        }
+        .option-btn:hover {
+            background: #eedde6;
+            border-color: #e0c0cd;
+            transform: scale(1.02);
+        }
+        .small-note {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 8px;
+            background: #fdf6f9;
+            color: #a47a8b;
+            border-top: 1px solid #f2dde4;
+        }
+        a {
+            color: #bc889c;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        a:hover {
+            text-decoration: underline;
+            color: #9b6a7e;
+        }
+        .tip-block {
+            background: #fef6f9;
+            border-left: 4px solid #f0ced8;
+            padding: 8px 12px;
+            border-radius: 16px;
+            margin-top: 6px;
+        }
+        hr {
+            margin: 8px 0;
+            border: 0;
+            height: 1px;
+            background: #f2dde4;
+        }
+        .resources-block {
+            background: #fff4f8;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-top: 12px;
+            margin-bottom: 8px;
+        }
+        .resources-block strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+        .resources-block a {
+            display: inline-block;
+            margin-right: 12px;
+            margin-bottom: 6px;
+        }
+        .college-card, .university-card {
+            background: #fff8fa;
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #f2dde4;
+            transition: transform 0.1s ease;
+        }
+        .college-card {
+            background: #fff0f5;
+            border-color: #eccfd9;
+        }
+        .result-card {
+            background: linear-gradient(135deg, #f7d9e4 0%, #f3e6ec 100%);
+            border-radius: 28px;
+            padding: 16px 20px;
+            margin: 8px 0 12px 0;
+            text-align: center;
+            border: 2px solid #e0c0cd;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .result-card strong {
+            font-size: 1.2rem;
+            color: #6b4a5a;
+        }
+        .result-profile {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #8b5e6f;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="chat-header">
+        <h1>Профориентационный справочный бот</h1>
+        <p>9–11 класс | Выбор профессии, экзамены, вузы и колледжи Санкт-Петербурга</p>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">✨ Привет! Я помогу тебе выбрать направление для учёбы, расскажу про экзамены, олимпиады и покажу вузы / колледжи СПб.<br>📌 Пройдём короткий тест? Нажми «Начать тест».</div>
+    </div>
+    <div class="options-panel" id="optionsPanel"></div>
+    <div class="small-note">* Данные основаны на официальных направлениях подготовки, проходные баллы — средние за 2025 год. Колледжи: приём на базе аттестата 9 кл.</div>
+</div>
+<script>
+    let currentQuestionIndex = 0;
+    let answers = [];
+    let userProfile = null;
+    let lastResultMessageId = null; // для хранения сообщения с результатом
+
+    const questions = [
+        { text: "Что тебе интереснее всего?", options: ["Изучать языки, писать тексты, обсуждать историю", "Решать задачи, программировать, разбираться в технике", "Помогать людям, учить, лечить", "Создавать дизайн, рисовать, монтировать видео", "Анализировать финансы, управлять проектами"] },
+        { text: "Какую школьную дисциплину ты предпочитаешь?", options: ["Литература, история, иностранный", "Математика, физика, информатика", "Биология, химия, обществознание", "ИЗО, МХК, технология", "Экономика, обществознание, математика"] },
+        { text: "Какой формат работы ближе?", options: ["Общение, переговоры, консультирование", "Исследования, лаборатория, код", "Забота, наставничество, сервис", "Творчество, эстетика, креатив", "Стратегия, аналитика, бизнес"] },
+        { text: "Выбери навык, который у тебя развит лучше всего:", options: ["Грамотная речь и аргументация", "Логическое и алгоритмическое мышление", "Эмпатия и терпение", "Воображение и чувство стиля", "Организация и лидерство"] },
+        { text: "Где ты видишь себя через 10 лет?", options: ["Журналистика, юриспруденция, преподавание", "IT-сфера, инженерия, наука", "Медицина, психология, образование", "Дизайн, архитектура, искусство", "Бизнес, госуправление, маркетинг"] },
+        { text: "Решение какой задачи тебя вдохновляет?", options: ["Написать сложный текст или выиграть дебаты", "Собрать робота или написать программу", "Помочь другу решить личную проблему", "Создать красивый интерьер или иллюстрацию", "Организовать мероприятие или запустить стартап"] },
+        { text: "Какой предмет ты бы выбрал для углублённого изучения?", options: ["Русский, история, право", "Физика, информатика, математика", "Биология, химия, психология", "Черчение, мировая культура", "Обществознание, экономика"] },
+        { text: "Что важнее в работе?", options: ["Влияние на общество и общение", "Технический прогресс и изобретения", "Помощь конкретным людям", "Свобода самовыражения", "Высокий доход и управление"] },
+        { text: "Вне школы ты чаще всего...", options: ["Читаю книги, веду блог, смотрю кино", "Собираю конструкторы, разбираю гаджеты", "Ухаживаю за младшими/животными, волонтёрю", "Рисую, фотографирую, занимаюсь музыкой", "Планирую дела, участвую в олимпиадах по экономике"] },
+        { text: "Какой тип задач кажется тебе самым интересным?", options: ["Коммуникация и исследования в гуманитарной сфере", "Формулы, чертежи, программирование", "Диагностика, уход, обучение", "Визуализация идей и проектирование", "Бизнес-планы и аналитика данных"] }
+    ];
+
+    const profileMapping = [
+        "Гуманитарный профиль",
+        "Физико-математический / IT",
+        "Естественно-научный / Медицина",
+        "Творческий / Дизайн",
+        "Социально-экономический"
+    ];
+
+    // Единый блок проверенных ресурсов
+    const commonResourcesBlock = `
+        <div class="resources-block">
+            <strong>📌 Проверенные российские ресурсы для подготовки к ОГЭ/ЕГЭ и дополнительного образования:</strong><br>
+            🔹 <a href="https://fipi.ru" target="_blank">ФИПИ</a> – официальные демоверсии, кодификаторы, открытый банк заданий.<br>
+            🔹 <a href="https://ege.sdamgia.ru" target="_blank">Решу ЕГЭ</a> – тренировочные варианты, разборы.<br>
+            🔹 <a href="https://oge.sdamgia.ru" target="_blank">Решу ОГЭ</a> – подготовка к основному экзамену.<br>
+            🔹 <a href="https://uchi.ru" target="_blank">Учи.ру</a> – интерактивные задания по предметам.<br>
+            🔹 <a href="https://www.yaklass.ru" target="_blank">ЯКласс</a> – проверочные работы и теория.<br>
+            🔹 <a href="https://foxford.ru" target="_blank">Фоксфорд</a> – бесплатные вебинары, теория и курсы.<br>
+            🔹 <a href="https://resh.edu.ru" target="_blank">Российская электронная школа (РЭШ)</a> – уроки по всем темам.<br>
+            🔹 <a href="https://postnauka.ru" target="_blank">ПостНаука</a> – лекции учёных.<br>
+            🔹 <a href="https://www.lektorium.tv" target="_blank">Лекториум</a> – образовательные лекции и курсы.
+        </div>
+    `;
+
+    // Советы для каждого профиля
+    const profileAdvice = {
+        "Гуманитарный профиль": "💡 Совет: начинай готовиться заранее, используй ФИПИ и официальные демоверсии; участвуй в олимпиадах по истории и русскому языку, развивай навыки анализа текстов, для журналистики веди блог.",
+        "Физико-математический / IT": "💡 Совет: начинай готовиться заранее, используй ФИПИ и официальные демоверсии; решай задачи на российских платформах, участвуй в олимпиадах по программированию, изучай Python/C++.",
+        "Естественно-научный / Медицина": "💡 Совет: начинай готовиться заранее, используй ФИПИ и официальные демоверсии; посещай курсы по анатомии, решай генетические задачи, волонтёрство в больницах — плюс.",
+        "Творческий / Дизайн": "💡 Совет: начинай готовиться заранее, используй ФИПИ и официальные демоверсии; собери портфолио, участвуй в конкурсах, посещай подготовительные курсы.",
+        "Социально-экономический": "💡 Совет: начинай готовиться заранее, используй ФИПИ и официальные демоверсии; изучай финансовую грамотность, участвуй в олимпиадах по экономике, решай кейсы."
+    };
+
+    const olympiadsByProfile = {
+        "Гуманитарный профиль": "🏆 Олимпиады: Всероссийская олимпиада школьников (история, русский, литература, право), «Высшая проба» (филология, журналистика), «Ломоносов» (история, иностранные языки), СПбГУ по праву и истории. Для 9–11 кл.",
+        "Физико-математический / IT": "🏆 Олимпиады: Всеросс (информатика, физика), «Технокубок» (программирование), «Когнитивные технологии», Innopolis Open, Олимпиада СПбГУ по математике. 9-11 классы.",
+        "Естественно-научный / Медицина": "🏆 Олимпиады: Всеросс (биология, химия), «Покори Воробьёвы горы», Всесибирская открытая, Олимпиада СПбГУ по биологии и химии, «Будущие медики».",
+        "Творческий / Дизайн": "🏆 Олимпиады: «Высшая проба» (дизайн, МХК), Всеросс по искусству (МХК), «Культура и искусство» СПбГУПТД, Олимпиада школьников «Дизайн» РГХПУ.",
+        "Социально-экономический": "🏆 Олимпиады: Всеросс по экономике и обществознанию, «Высшая проба» (экономика, менеджмент), «Финансовый клуб» РЭШ, Олимпиада СПбГЭУ."
+    };
+
+    const examPlanBase = {
+        "Гуманитарный профиль": { ogre: "📖 ОГЭ (9 класс): русский язык, математика + обществознание, иностранный язык, литература или история.", ege: "✍️ ЕГЭ (11 класс): русский язык, математика (база/профиль) + обществознание / история / литература / иностранный язык." },
+        "Физико-математический / IT": { ogre: "📖 ОГЭ: русский язык, математика + информатика, физика.", ege: "✍️ ЕГЭ: русский язык, математика (профиль), информатика / физика." },
+        "Естественно-научный / Медицина": { ogre: "📖 ОГЭ: русский, математика + биология, химия.", ege: "✍️ ЕГЭ: русский, математика (профиль), биология, химия." },
+        "Творческий / Дизайн": { ogre: "📖 ОГЭ: русский, математика + литература / информатика / обществознание.", ege: "✍️ ЕГЭ: русский язык, литература / обществознание + творческий конкурс." },
+        "Социально-экономический": { ogre: "📖 ОГЭ: русский, математика + обществознание, география / информатика.", ege: "✍️ ЕГЭ: русский, математика (профиль), обществознание." }
+    };
+
+    // ======================= ВУЗЫ =======================
+    const universitiesRich = {
+        "Гуманитарный профиль": [
+            { name: "СПбГУ", faculties: "Филология, История, Журналистика, Юриспруденция, Лингвистика", exams: "Русский, Обществознание/История/Литература/Иностранный язык", passingScore: "от 280 до 352", extra: "Доп. собеседование на журфаке", site: "https://spbu.ru" },
+            { name: "РГПУ им. Герцена", faculties: "Институт иностранных языков, Институт истории и социальных наук", exams: "Русский, Обществознание/История, Иностранный язык", passingScore: "от 265 до 318", extra: "Педагогическая практика с 1 курса", site: "https://herzen.spb.ru" },
+            { name: "СПбГУП", faculties: "Юриспруденция, Конфликтология, Культурология", exams: "Русский, Обществознание, История", passingScore: "от 255 до 296", extra: "Сильные программы по медиации", site: "https://spbgup.ru" },
+            { name: "ЛГУ им. Пушкина", faculties: "Филология, История, Лингвистика", exams: "Русский, Обществознание, Иностранный язык", passingScore: "от 250 до 290", extra: "Бюджетные места", site: "https://lengu.ru" },
+            { name: "СПбГИК", faculties: "Библиотечно-информационная деятельность, Музеология", exams: "Русский, Обществознание, История", passingScore: "от 245 до 285", extra: "Творческие мастерские", site: "https://spbgik.ru" },
+            { name: "СПбГУТД (СПбГУПТД)", faculties: "Гуманитарные науки, Реклама, Журналистика", exams: "Русский, Литература, Обществознание", passingScore: "от 240 до 280", extra: "Медийные проекты", site: "https://sutd.ru" },
+            { name: "СПбГУАП", faculties: "Лингвистика, Перевод", exams: "Русский, Иностранный язык, История", passingScore: "от 235 до 270", extra: "Технический перевод", site: "https://guap.ru" },
+            { name: "СПбГМТУ", faculties: "Юриспруденция, Реклама", exams: "Русский, Обществознание, История", passingScore: "от 230 до 265", extra: "Морское право", site: "https://smtu.ru" },
+            { name: "СЗИУ РАНХиГС", faculties: "Юриспруденция, Государственное и муниципальное управление", exams: "Русский, Обществознание, История", passingScore: "от 260 до 310", extra: "Государственная служба", site: "https://spb.ranepa.ru" }
+        ],
+        "Физико-математический / IT": [
+            { name: "Университет ИТМО", faculties: "Программная инженерия, Кибербезопасность, ИИ", exams: "Русский, Математика(профиль), Информатика", passingScore: "от 295 до 348", extra: "Стажировки в Яндексе", site: "https://itmo.ru" },
+            { name: "СПбПУ (Политех)", faculties: "Институт компьютерных наук, Физико-механический", exams: "Русский, Математика(профиль), Физика/Информатика", passingScore: "от 275 до 322", extra: "Сильная инженерная школа", site: "https://www.spbstu.ru" },
+            { name: "ЛЭТИ", faculties: "Компьютерные технологии, Радиотехника", exams: "Русский, Математика(профиль), Информатика", passingScore: "от 260 до 302", extra: "Военная кафедра", site: "https://etu.ru" },
+            { name: "СПбГУ", faculties: "Математика и механика, Прикладная математика", exams: "Русский, Математика(профиль), Физика", passingScore: "от 280 до 335", extra: "Фундаментальное образование", site: "https://spbu.ru" },
+            { name: "БГТУ «ВОЕНМЕХ»", faculties: "Информационные системы, Робототехника", exams: "Русский, Математика(профиль), Физика", passingScore: "от 255 до 295", extra: "Оборонная промышленность", site: "https://voenmeh.ru" },
+            { name: "СПбГУАП", faculties: "Информатика и вычислительная техника", exams: "Русский, Математика(профиль), Информатика", passingScore: "от 250 до 290", extra: "Аэрокосмические технологии", site: "https://guap.ru" },
+            { name: "СПбГМТУ", faculties: "Информатика и вычислительная техника", exams: "Русский, Математика(профиль), Физика", passingScore: "от 245 до 285", extra: "Морская робототехника", site: "https://smtu.ru" },
+            { name: "Горный университет", faculties: "Прикладная информатика", exams: "Русский, Математика(профиль), Физика", passingScore: "от 260 до 305", extra: "Горная информатика", site: "https://spmi.ru" },
+            { name: "СПбГЛТУ", faculties: "Прикладная информатика", exams: "Русский, Математика(профиль), Информатика", passingScore: "от 230 до 270", extra: "Лесная информатика", site: "https://spbftu.ru" }
+        ],
+        "Естественно-научный / Медицина": [
+            { name: "ПСПбГМУ им. Павлова", faculties: "Лечебное дело, Педиатрия, Стоматология", exams: "Русский, Химия, Биология", passingScore: "от 290 до 368", extra: "Клинические базы", site: "https://1spbgmu.ru" },
+            { name: "СПбГУ", faculties: "Биология, Химия, Медицина", exams: "Русский, Химия, Биология", passingScore: "от 285 до 342", extra: "Лаборатории мирового уровня", site: "https://spbu.ru" },
+            { name: "СЗГМУ им. Мечникова", faculties: "Медицина, Фармация, Педиатрия", exams: "Русский, Химия, Биология", passingScore: "от 270 до 318", extra: "Симуляционный центр", site: "https://szgmu.ru" },
+            { name: "СПбХФУ", faculties: "Фармация, Химическая технология", exams: "Русский, Химия, Биология", passingScore: "от 260 до 300", extra: "Практика на заводах", site: "https://spcpu.ru" },
+            { name: "СПбГАВМ", faculties: "Ветеринария, Биотехнологии", exams: "Русский, Биология, Математика", passingScore: "от 240 до 285", extra: "Работа с животными", site: "https://spbguvm.ru" },
+            { name: "СПбГУПТД", faculties: "Биотехнология, Химическая технология", exams: "Русский, Химия, Биология", passingScore: "от 235 до 275", extra: "Технологии текстиля", site: "https://sutd.ru" },
+            { name: "РГПУ им. Герцена", faculties: "Биология, Химия", exams: "Русский, Биология, Химия", passingScore: "от 250 до 295", extra: "Педагогическое образование", site: "https://herzen.spb.ru" },
+            { name: "СПбГЛТУ", faculties: "Биология, Химия", exams: "Русский, Биология, Химия", passingScore: "от 225 до 260", extra: "Лесная экология", site: "https://spbftu.ru" }
+        ],
+        "Творческий / Дизайн": [
+            { name: "СПГХПА им. Штиглица", faculties: "Дизайн среды, Графический дизайн", exams: "Русский, Литература + творческий конкурс", passingScore: "конкурс портфолио + ЕГЭ от 225", extra: "Мастерские художников", site: "https://www.spbghpa.ru" },
+            { name: "СПбГУПТД", faculties: "Дизайн костюма, Графический дизайн", exams: "Русский, Обществознание + творческий экзамен", passingScore: "бюджет от 265", extra: "Коллаборации с модными домами", site: "https://sutd.ru" },
+            { name: "СПбГИК", faculties: "Режиссура кино, Актёрское искусство", exams: "Русский, Литература + творческое прослушивание", passingScore: "от 235 до 285", extra: "Центр Питера", site: "https://spbgik.ru" },
+            { name: "СПбГУ", faculties: "Дизайн, Искусства", exams: "Русский, Литература + творческий конкурс", passingScore: "от 260 до 310", extra: "Современные студии", site: "https://spbu.ru" },
+            { name: "РГХПУ им. Строганова", faculties: "Дизайн интерьера, Промышленный дизайн", exams: "Русский, Литература + творческий конкурс", passingScore: "от 250 до 295", extra: "Известные преподаватели", site: "https://www.stroganovacademy.ru" },
+            { name: "СПбПУ (Политех)", faculties: "Дизайн архитектурной среды", exams: "Русский, Литература + творческий экзамен", passingScore: "от 240 до 285", extra: "Инженерный дизайн", site: "https://www.spbstu.ru" },
+            { name: "СПбГАСУ", faculties: "Архитектура, Дизайн архитектурной среды", exams: "Русский, Математика + творческий конкурс", passingScore: "от 255 до 300", extra: "Строительная академия", site: "https://spbgasu.ru" }
+        ],
+        "Социально-экономический": [
+            { name: "СПбГЭУ (Финэк)", faculties: "Экономика, Менеджмент, Бизнес-информатика", exams: "Русский, Математика(профиль), Обществознание", passingScore: "от 280 до 332", extra: "Практика в банках", site: "https://unecon.ru" },
+            { name: "РАНХиГС СПб", faculties: "Государственное и муниципальное управление, HR", exams: "Русский, Обществознание, Математика(профиль)", passingScore: "от 265 до 308", extra: "Связи с госструктурами", site: "https://spb.ranepa.ru" },
+            { name: "СПбПУ (Высшая школа менеджмента)", faculties: "Управление бизнесом, Логистика", exams: "Русский, Математика(профиль), Обществознание", passingScore: "от 275 до 316", extra: "Международные программы", site: "https://www.spbstu.ru" },
+            { name: "СПбГУ", faculties: "Экономика, Социология, Менеджмент", exams: "Русский, Математика(профиль), Обществознание", passingScore: "от 290 до 345", extra: "Академическая мобильность", site: "https://spbu.ru" },
+            { name: "СПбГУГА", faculties: "Экономика предприятия, Управление персоналом", exams: "Русский, Математика(профиль), Обществознание", passingScore: "от 250 до 290", extra: "Авиационная отрасль", site: "https://spbguga.ru" },
+            { name: "СПбГМТУ", faculties: "Экономика, Менеджмент", exams: "Русский, Математика(профиль), Обществознание", passingScore: "от 245 до 285", extra: "Судостроительный бизнес", site: "https://smtu.ru" },
+            { name: "Горный университет", faculties: "Экономика, Менеджмент", exams: "Русский, Математика(профиль), Обществознание", passingScore: "от 260 до 305", extra: "Горный менеджмент", site: "https://spmi.ru" },
+            { name: "СЗИУ РАНХиГС", faculties: "Экономика, Управление персоналом", exams: "Русский, Математика(профиль), Обществознание", passingScore: "от 260 до 310", extra: "Государственная служба", site: "https://spb.ranepa.ru" },
+            { name: "СПбГУПТД", faculties: "Менеджмент, Экономика", exams: "Русский, Математика(профиль), Обществознание", passingScore: "от 240 до 280", extra: "Управление в индустрии моды", site: "https://sutd.ru" },
+            { name: "СПбГАСУ", faculties: "Экономика, Менеджмент", exams: "Русский, Математика(профиль), Обществознание", passingScore: "от 250 до 290", extra: "Строительный менеджмент", site: "https://spbgasu.ru" }
+        ]
+    };
+
+    // ======================= КОЛЛЕДЖИ =======================
+    const collegesData = {
+        "Гуманитарный профиль": [
+            { name: "Педагогический колледж №1 им. Н.А. Некрасова", spec: "Преподавание в начальных классах, Документационное обеспечение", exams: "конкурс аттестатов, русский язык", extra: "Практика в школах", site: "https://nekrasovcollege.ru" },
+            { name: "Колледж туризма и гостиничного сервиса", spec: "Туризм, Гостиничное дело", exams: "аттестат, русский язык", extra: "Языковые стажировки", site: "https://collegetur.ru" },
+            { name: "Колледж СПбГУ", spec: "Правоведение, Документоведение", exams: "аттестат, русский язык, обществознание", extra: "База СПбГУ", site: "https://spbu.ru/abitur/college" },
+            { name: "Колледж «Звёздный»", spec: "Реклама, Издательское дело", exams: "аттестат, русский язык", extra: "Творческие проекты", site: "https://zvezdny.ru" },
+            { name: "Педагогический колледж №4", spec: "Преподавание в начальных классах, Коррекционная педагогика", exams: "аттестат, русский язык", extra: "Работа с детьми с ОВЗ", site: "https://pedcollege4.spb.ru" }
+        ],
+        "Физико-математический / IT": [
+            { name: "Колледж информационных технологий (КИТ)", spec: "Программирование, Информационные системы", exams: "аттестат, математика", extra: "Углубленное изучение Python/Java", site: "https://kitspbit.ru" },
+            { name: "Политехнический колледж СПбПУ", spec: "Информационные системы, Мехатроника", exams: "аттестат, математика", extra: "База вуза", site: "https://www.spbstu.ru/abiturients/srednee-professionalnoe-obrazovanie/" },
+            { name: "Колледж электроники и приборостроения", spec: "Компьютерные сети, Программирование", exams: "аттестат, математика, информатика", extra: "Лаборатории", site: "https://keip.ru" },
+            { name: "Колледж телекоммуникаций им. Бонч-Бруевича", spec: "Связь, Программное обеспечение", exams: "аттестат, математика", extra: "Связь с вузами", site: "https://college-bonch.ru" },
+            { name: "Радиотехнический колледж", spec: "Радиотехника, Информационные системы", exams: "аттестат, математика, физика", extra: "Военная подготовка", site: "https://rtcollege.ru" },
+            { name: "Колледж автоматизации и робототехники", spec: "Автоматизация, Робототехника", exams: "аттестат, математика, физика", extra: "Современное оборудование", site: "https://karcollege.spb.ru" }
+        ],
+        "Естественно-научный / Медицина": [
+            { name: "Медицинский колледж №1", spec: "Сестринское дело, Лабораторная диагностика", exams: "аттестат, химия/биология", extra: "Практика в больницах", site: "https://medcollege1.spb.ru" },
+            { name: "Колледж «Императорский»", spec: "Фармация", exams: "аттестат + химия", extra: "Связь с аптечными сетями", site: "https://imperialcollege.ru" },
+            { name: "Медицинский колледж №2", spec: "Сестринское дело, Акушерское дело", exams: "аттестат, биология", extra: "Клинические базы", site: "https://medcollege2.spb.ru" },
+            { name: "Колледж ветеринарной медицины", spec: "Ветеринария", exams: "аттестат, биология", extra: "Работа с животными", site: "https://vetcollege.spb.ru" },
+            { name: "Медицинский колледж №3", spec: "Сестринское дело, Медицинский массаж", exams: "аттестат, биология", extra: "Реабилитационные центры", site: "https://medcollege3.spb.ru" }
+        ],
+        "Творческий / Дизайн": [
+            { name: "Художественное училище им. Рериха", spec: "Дизайн, Живопись", exams: "рисунок, живопись + аттестат", extra: "Известные преподаватели", site: "https://roerich-art.ru" },
+            { name: "Колледж технологии, моделирования и управления", spec: "Дизайн (по отраслям), Графический дизайн", exams: "аттестат + творческий конкурс", extra: "Мастерские 3D-печати", site: "https://ktmu-spb.ru" },
+            { name: "Колледж декоративно-прикладного искусства", spec: "Декоративное искусство, Дизайн костюма", exams: "рисунок, композиция", extra: "Выставки", site: "https://decorcollege.ru" },
+            { name: "Академический колледж СПбГУПТД", spec: "Дизайн, Графика", exams: "аттестат + творческий экзамен", extra: "База вуза", site: "https://sutd.ru/abitur/ssuz/" },
+            { name: "Санкт-Петербургское художественное училище им. Серова", spec: "Живопись, Скульптура", exams: "рисунок, живопись + аттестат", extra: "Академическая школа", site: "https://serovcollege.ru" },
+            { name: "Архитектурно-строительный колледж", spec: "Архитектура, Дизайн среды", exams: "аттестат + черчение/рисунок", extra: "Проектирование", site: "https://ascollege.spb.ru" }
+        ],
+        "Социально-экономический": [
+            { name: "Банковский колледж СПбГЭУ", spec: "Банковское дело, Экономика", exams: "аттестат, математика", extra: "Партнерство с банками", site: "https://unecon.ru/college" },
+            { name: "Колледж управления и экономики «Александровский лицей»", spec: "Логистика, Страховое дело", exams: "аттестат + обществознание", extra: "Трудоустройство", site: "https://alexandrovskiy.ru" },
+            { name: "Колледж РАНХиГС", spec: "Экономика, Менеджмент", exams: "аттестат, математика, русский", extra: "Госслужба", site: "https://spb.ranepa.ru/abiturientu/srednee-professionalnoe-obrazovanie" },
+            { name: "Колледж бизнеса и права", spec: "Бухучет, Операционная деятельность", exams: "аттестат, обществознание", extra: "Курсы предпринимательства", site: "https://collegebiz.ru" },
+            { name: "Экономический колледж", spec: "Экономика, Бухгалтерский учет", exams: "аттестат, математика", extra: "Практика на предприятиях", site: "https://economcollege.spb.ru" }
+        ]
+    };
+
+    const messagesDiv = document.getElementById('chatMessages');
+    const optionsPanel = document.getElementById('optionsPanel');
+
+    // Улучшенная функция добавления сообщения с прокруткой
+    function addMessage(text, isUser = false, isResult = false, isBotResponse = true) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+        if (isResult && !isUser) {
+            msgDiv.innerHTML = `<div class="result-card">${text}</div>`;
+        } else {
+            msgDiv.innerHTML = text;
+        }
+        messagesDiv.appendChild(msgDiv);
+        
+        // Определяем, какую прокрутку применить:
+        // Если сообщение от пользователя — прокручиваем к низу (к последнему сообщению)
+        if (isUser) {
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        } 
+        // Если сообщение от бота — прокручиваем к началу этого сообщения (чтобы оно было видно целиком)
+        else if (isBotResponse) {
+            msgDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            // По умолчанию (если не указано) просто вниз, но для бота почти всегда isBotResponse = true
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        return msgDiv;
+    }
+
+    function clearOptions() {
+        optionsPanel.innerHTML = '';
+    }
+
+    function showStartButton() {
+        clearOptions();
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = 'Начать тест';
+        btn.onclick = startTest;
+        optionsPanel.appendChild(btn);
+    }
+
+    function startTest() {
+        currentQuestionIndex = 0;
+        answers = [];
+        userProfile = null;
+        messagesDiv.innerHTML = '';
+        addMessage("📝 Отвечай на вопросы, нажимая на кнопки. Это поможет определить твой профиль.", false, false, true);
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentQuestionIndex >= questions.length) {
+            finishTest();
+            return;
+        }
+        const q = questions[currentQuestionIndex];
+        addMessage(`❓ ${q.text}`, false, false, true);
+        clearOptions();
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => selectAnswer(idx);
+            optionsPanel.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(answerIndex) {
+        // Добавляем сообщение пользователя (выбранный ответ)
+        addMessage(questions[currentQuestionIndex].options[answerIndex], true, false, false);
+        answers.push(answerIndex);
+        currentQuestionIndex++;
+        showQuestion();
+    }
+
+    function showResultAgain() {
+        if (!userProfile) return;
+        const resultText = `🎉 <strong>Результат теста</strong><br>Твой профиль:<br><span class="result-profile">${userProfile}</span><br><br>📌 Я подобрал для тебя варианты образования, экзамены, олимпиады и учебные заведения СПб.`;
+        addMessage(resultText, false, true, true);
+        clearOptions();
+        const planBtn = document.createElement('button'); planBtn.className = 'option-btn'; planBtn.innerText = '📖 Помощь в подготовке к экзаменам (ОГЭ и ЕГЭ)'; planBtn.onclick = showFullExamPlan; optionsPanel.appendChild(planBtn);
+        const univBtn = document.createElement('button'); univBtn.className = 'option-btn'; univBtn.innerText = '🏛️ Список вузов СПб'; univBtn.onclick = showUniversitiesDetailed; optionsPanel.appendChild(univBtn);
+        const collegeBtn = document.createElement('button'); collegeBtn.className = 'option-btn'; collegeBtn.innerText = '🏫 Колледжи СПб (после 9 класса)'; collegeBtn.onclick = showCollegesDetailed; optionsPanel.appendChild(collegeBtn);
+        const retryBtn = document.createElement('button'); retryBtn.className = 'option-btn'; retryBtn.innerText = '🔄 Пройти тест заново'; retryBtn.onclick = startTest; optionsPanel.appendChild(retryBtn);
+    }
+
+    function finishTest() {
+        const freq = [0,0,0,0,0];
+        answers.forEach(a => freq[a]++);
+        let maxIndex = 0;
+        for (let i = 1; i < freq.length; i++) if (freq[i] > freq[maxIndex]) maxIndex = i;
+        userProfile = profileMapping[maxIndex];
+        
+        const resultText = `🎉 <strong>Результат теста</strong><br>Твой профиль:<br><span class="result-profile">${userProfile}</span><br><br>📌 Я подобрал для тебя варианты образования, экзамены, олимпиады и учебные заведения СПб.`;
+        addMessage(resultText, false, true, true);
+        
+        clearOptions();
+        const planBtn = document.createElement('button'); planBtn.className = 'option-btn'; planBtn.innerText = '📖 Помощь в подготовке к экзаменам (ОГЭ и ЕГЭ)'; planBtn.onclick = showFullExamPlan; optionsPanel.appendChild(planBtn);
+        const univBtn = document.createElement('button'); univBtn.className = 'option-btn'; univBtn.innerText = '🏛️ Список вузов СПб'; univBtn.onclick = showUniversitiesDetailed; optionsPanel.appendChild(univBtn);
+        const collegeBtn = document.createElement('button'); collegeBtn.className = 'option-btn'; collegeBtn.innerText = '🏫 Колледжи СПб (после 9 класса)'; collegeBtn.onclick = showCollegesDetailed; optionsPanel.appendChild(collegeBtn);
+        const retryBtn = document.createElement('button'); retryBtn.className = 'option-btn'; retryBtn.innerText = '🔄 Пройти тест заново'; retryBtn.onclick = startTest; optionsPanel.appendChild(retryBtn);
+        const backToResultBtn = document.createElement('button'); backToResultBtn.className = 'option-btn'; backToResultBtn.innerText = '🎯 Вернуться к результату'; backToResultBtn.onclick = showResultAgain; optionsPanel.appendChild(backToResultBtn);
+    }
+
+    function showFullExamPlan() {
+        if (!userProfile) return;
+        const exams = examPlanBase[userProfile];
+        let msg = `<strong>📚 Помощь в подготовке к экзаменам для профиля: ${userProfile}</strong><br><br>`;
+        msg += `<strong>🔹 ОГЭ (9 класс):</strong><br>${exams.ogre}<br><br>`;
+        msg += `<strong>🔹 ЕГЭ (11 класс):</strong><br>${exams.ege}<br><br>`;
+        msg += `<strong>🏅 Олимпиады для 9-11 классов:</strong><br>${olympiadsByProfile[userProfile]}<br><br>`;
+        msg += `<div class="tip-block">${profileAdvice[userProfile]}</div>`;
+        msg += commonResourcesBlock;
+        addMessage(msg, false, false, true);
+        clearOptions();
+        const backUniv = document.createElement('button'); backUniv.className = 'option-btn'; backUniv.innerText = '🏛️ Вузы СПб'; backUniv.onclick = showUniversitiesDetailed; optionsPanel.appendChild(backUniv);
+        const backCol = document.createElement('button'); backCol.className = 'option-btn'; backCol.innerText = '🏫 Колледжи СПб'; backCol.onclick = showCollegesDetailed; optionsPanel.appendChild(backCol);
+        const backToResultBtn = document.createElement('button'); backToResultBtn.className = 'option-btn'; backToResultBtn.innerText = '🎯 Вернуться к результату'; backToResultBtn.onclick = showResultAgain; optionsPanel.appendChild(backToResultBtn);
+        const menuBtn = document.createElement('button'); menuBtn.className = 'option-btn'; menuBtn.innerText = '🔄 Вернуться в меню'; menuBtn.onclick = showStartButton; optionsPanel.appendChild(menuBtn);
+    }
+
+    function showUniversitiesDetailed() {
+        if (!userProfile) return;
+        const list = universitiesRich[userProfile];
+        if (!list || list.length === 0) { addMessage("Нет данных по вузам.", false, false, true); return; }
+        let message = `<strong>🏛️ Вузы Санкт-Петербурга для профиля «${userProfile}» (и смежные направления):</strong><br><br>`;
+        list.forEach(uni => {
+            message += `<div class="university-card">
+                    <strong>🎓 ${uni.name}</strong><br>
+                    📖 ${uni.faculties}<br>
+                    📝 Экзамены ЕГЭ: ${uni.exams}<br>
+                    🎯 Проходные баллы (бюджет, 2025): ${uni.passingScore}<br>
+                    🌟 Особенности: ${uni.extra}<br>
+                    🔗 <a href="${uni.site}" target="_blank">Официальный сайт</a>
+                </div>`;
+        });
+        message += `<hr><em>⭐ Важно: Уточняй проходные баллы и наличие бюджетных мест на официальных сайтах приёмных комиссий. Данные — средние за 2025 год.</em>`;
+        addMessage(message, false, false, true);
+        clearOptions();
+        const planBtn = document.createElement('button'); planBtn.className = 'option-btn'; planBtn.innerText = '📖 Помощь в подготовке'; planBtn.onclick = showFullExamPlan; optionsPanel.appendChild(planBtn);
+        const colBtn = document.createElement('button'); colBtn.className = 'option-btn'; colBtn.innerText = '🏫 Колледжи СПб'; colBtn.onclick = showCollegesDetailed; optionsPanel.appendChild(colBtn);
+        const backToResultBtn = document.createElement('button'); backToResultBtn.className = 'option-btn'; backToResultBtn.innerText = '🎯 Вернуться к результату'; backToResultBtn.onclick = showResultAgain; optionsPanel.appendChild(backToResultBtn);
+        const menu = document.createElement('button'); menu.className = 'option-btn'; menu.innerText = '🎀 Главное меню'; menu.onclick = showStartButton; optionsPanel.appendChild(menu);
+    }
+
+    function showCollegesDetailed() {
+        if (!userProfile) return;
+        const list = collegesData[userProfile];
+        if (!list || list.length === 0) { addMessage("Для этого профиля колледжи пока не добавлены, но посмотрите смежные направления.", false, false, true); return; }
+        let message = `<strong>🏫 Колледжи Санкт-Петербурга (после 9 класса) для профиля «${userProfile}»:</strong><br><br>`;
+        list.forEach(col => {
+            message += `<div class="college-card">
+                    <strong>📘 ${col.name}</strong><br>
+                    🎓 Специальности: ${col.spec}<br>
+                    📋 Поступление: ${col.exams}<br>
+                    🌟 Особенности: ${col.extra}<br>
+                    🔗 <a href="${col.site}" target="_blank">Официальный сайт колледжа</a>
+                </div>`;
+        });
+        message += `<hr><em>⭐ Приём на бюджет по среднему баллу аттестата, многие колледжи проводят доп. испытания. Уточняйте в приёмной комиссии.</em>`;
+        addMessage(message, false, false, true);
+        clearOptions();
+        const planBtn = document.createElement('button'); planBtn.className = 'option-btn'; planBtn.innerText = '📖 Помощь в подготовке'; planBtn.onclick = showFullExamPlan; optionsPanel.appendChild(planBtn);
+        const univBtn = document.createElement('button'); univBtn.className = 'option-btn'; univBtn.innerText = '🏛️ Вузы СПб'; univBtn.onclick = showUniversitiesDetailed; optionsPanel.appendChild(univBtn);
+        const backToResultBtn = document.createElement('button'); backToResultBtn.className = 'option-btn'; backToResultBtn.innerText = '🎯 Вернуться к результату'; backToResultBtn.onclick = showResultAgain; optionsPanel.appendChild(backToResultBtn);
+        const menu = document.createElement('button'); menu.className = 'option-btn'; menu.innerText = '🎀 Главное меню'; menu.onclick = showStartButton; optionsPanel.appendChild(menu);
+    }
+
+    showStartButton();
+</script>
+</body>
+</html>
